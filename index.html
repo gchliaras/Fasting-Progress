@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#0a0a0f"/>
+<title>IF Tracker — Γεώργιος</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;
+  --border:#2a2a3a;--accent:#ff3c5c;--accent2:#ff8c42;
+  --gold:#f5c842;--green:#2ecc71;--text:#e8e8f0;--muted:#6b6b8a;
+  --font-d:'Bebas Neue',sans-serif;--font-b:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-height:100vh;
+  background-image:radial-gradient(ellipse at 20% 0%,rgba(255,60,92,.08) 0%,transparent 50%),
+  radial-gradient(ellipse at 80% 100%,rgba(255,140,66,.06) 0%,transparent 50%);}
+.app{max-width:480px;margin:0 auto;padding-bottom:80px;}
+
+/* HEADER */
+.header{padding:28px 20px 16px;border-bottom:1px solid var(--border);}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.logo{font-family:var(--font-d);font-size:40px;line-height:1;
+  background:linear-gradient(135deg,#ff3c5c,#ff8c42);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-sub{font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:2px;}
+.date-badge{text-align:right;}
+.date-big{font-family:var(--font-d);font-size:26px;line-height:1;}
+.date-small{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+.if-bar{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:12px 16px;display:flex;align-items:center;gap:10px;}
+.if-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.if-dot.f{background:var(--accent);box-shadow:0 0 8px var(--accent);}
+.if-dot.e{background:var(--green);box-shadow:0 0 8px var(--green);}
+.if-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+.if-val{font-size:14px;font-weight:700;margin-left:auto;}
+.if-val.f{color:var(--accent);}
+.if-val.e{color:var(--green);}
+
+/* TABS */
+.tabs{display:flex;padding:14px 20px 0;gap:4px;}
+.tab{flex:1;padding:10px 4px;border:none;background:transparent;color:var(--muted);
+  font-family:var(--font-b);font-size:11px;font-weight:600;letter-spacing:1px;
+  text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* SECTIONS */
+.section{padding:20px;}
+.sec-title{font-family:var(--font-d);font-size:22px;letter-spacing:1px;margin-bottom:14px;}
+
+/* TODAY */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px;}
+.today-hdr{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.ex-icon{font-size:26px;}
+.ex-name{font-size:17px;font-weight:600;}
+.ex-sub{font-size:12px;color:var(--muted);}
+.check-row{display:flex;gap:10px;margin-bottom:14px;}
+.cbtn{flex:1;padding:12px 6px;border-radius:12px;border:1.5px solid var(--border);
+  background:transparent;color:var(--muted);font-family:var(--font-b);font-size:12px;
+  font-weight:600;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.cbtn .ci{font-size:20px;}
+.cbtn.g{border-color:var(--green);background:rgba(46,204,113,.1);color:var(--green);}
+.cbtn.r{border-color:var(--accent);background:rgba(255,60,92,.1);color:var(--accent);}
+textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  padding:12px 14px;color:var(--text);font-family:var(--font-b);font-size:14px;
+  resize:none;outline:none;transition:border-color .2s;margin-bottom:10px;}
+textarea:focus{border-color:var(--accent);}
+textarea::placeholder{color:var(--muted);}
+.save-btn{width:100%;padding:14px;background:linear-gradient(135deg,#ff3c5c,#ff8c42);
+  border:none;border-radius:12px;color:#fff;font-family:var(--font-d);font-size:18px;
+  letter-spacing:2px;cursor:pointer;transition:opacity .2s,transform .1s;}
+.save-btn:active{transform:scale(.98);}
+.saved{text-align:center;color:var(--green);font-size:13px;font-weight:600;padding:10px;letter-spacing:1px;}
+
+/* HISTORY */
+.day-row{display:flex;align-items:center;gap:12px;padding:12px 14px;
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  margin-bottom:8px;cursor:pointer;transition:border-color .2s;}
+.day-row:hover{border-color:var(--accent);}
+.day-row.today{border-color:rgba(255,60,92,.4);}
+.day-dt{font-family:var(--font-d);font-size:20px;color:var(--muted);width:36px;text-align:center;line-height:1;}
+.day-dt-s{font-size:10px;color:var(--muted);text-align:center;letter-spacing:1px;}
+.day-info{flex:1;}
+.day-ex{font-size:13px;font-weight:600;}
+.day-food{font-size:11px;color:var(--muted);margin-top:2px;}
+.chips{display:flex;gap:6px;}
+.chip{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.chip.g{background:rgba(46,204,113,.15);}
+.chip.r{background:rgba(255,60,92,.15);}
+.chip.gr{background:var(--surface2);}
+
+/* WEIGHT */
+.goal-bar{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px;}
+.goal-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px;}
+.goal-track{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.goal-fill{height:100%;background:linear-gradient(90deg,#ff3c5c,#ff8c42);border-radius:4px;transition:width .6s;}
+.goal-pct{text-align:center;margin-top:8px;font-family:var(--font-d);font-size:18px;color:var(--accent2);}
+.w-input-row{display:flex;gap:10px;align-items:center;margin-bottom:8px;}
+.w-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  padding:14px;color:var(--text);font-family:var(--font-d);font-size:28px;
+  outline:none;text-align:center;transition:border-color .2s;}
+.w-input:focus{border-color:var(--gold);}
+.w-unit{font-family:var(--font-d);font-size:22px;color:var(--muted);}
+.w-save{padding:14px 18px;background:var(--surface2);border:1.5px solid var(--gold);
+  border-radius:12px;color:var(--gold);font-family:var(--font-d);font-size:16px;
+  letter-spacing:1px;cursor:pointer;transition:all .2s;}
+.w-save:hover{background:rgba(245,200,66,.1);}
+.w-hint{text-align:center;font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:16px;}
+.w-entry{display:flex;align-items:center;padding:14px 16px;background:var(--surface);
+  border:1px solid var(--border);border-radius:14px;gap:12px;margin-bottom:8px;}
+.w-date{font-family:var(--font-d);font-size:18px;color:var(--muted);width:46px;}
+.w-val{font-family:var(--font-d);font-size:30px;flex:1;}
+.w-val span{font-size:15px;color:var(--muted);}
+.w-diff{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;}
+.w-diff.n{color:var(--green);background:rgba(46,204,113,.12);}
+.w-diff.p{color:var(--accent);background:rgba(255,60,92,.12);}
+.w-diff.z{color:var(--muted);}
+
+/* PLAN */
+.proto-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.proto-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.proto-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:600;}
+.proto-val{font-family:var(--font-d);font-size:22px;}
+.proto-val.a{color:var(--accent);}
+.proto-val.g{color:var(--green);}
+.proto-val.go{color:var(--gold);}
+.plan-row{display:flex;align-items:center;gap:14px;background:var(--surface);
+  border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:8px;}
+.plan-icon{font-size:22px;}
+.plan-day{font-weight:600;font-size:14px;}
+.plan-detail{font-size:11px;color:var(--muted);}
+.notes-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:16px;margin-top:8px;font-size:12px;color:var(--muted);line-height:1.9;}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;}
+.empty .big{font-size:40px;margin-bottom:12px;}
+
+/* HIDDEN TABS */
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="logo">IF TRACKER</div>
+        <div class="logo-sub">Χλιαράς Γεώργιος</div>
+      </div>
+      <div class="date-badge">
+        <div class="date-big" id="hDate"></div>
+        <div class="date-small" id="hDay"></div>
+      </div>
+    </div>
+    <div class="if-bar">
+      <div class="if-dot" id="ifDot"></div>
+      <div class="if-label">Κατάσταση</div>
+      <div class="if-val" id="ifVal"></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('today')">ΣΗΜΕΡΑ</button>
+    <button class="tab" onclick="showTab('history')">ΙΣΤΟΡΙΚΟ</button>
+    <button class="tab" onclick="showTab('weight')">ΒΑΡΟΣ</button>
+    <button class="tab" onclick="showTab('plan')">ΠΛΑΝΟ</button>
+  </div>
+
+  <!-- TODAY -->
+  <div id="tab-today" class="tab-content active">
+    <div class="section">
+      <div class="sec-title">Check-in Σήμερα</div>
+      <div class="card">
+        <div class="today-hdr">
+          <div class="ex-icon" id="todayIcon"></div>
+          <div>
+            <div class="ex-name" id="todayName"></div>
+            <div class="ex-sub">Πρόγραμμα σήμερα</div>
+          </div>
+        </div>
+        <div class="check-row">
+          <button class="cbtn" id="btnFasting" onclick="toggle('fasting')">
+            <span class="ci">⏰</span>
+            <span id="lblFasting">Νηστεία;</span>
+          </button>
+          <button class="cbtn" id="btnExercise" onclick="toggle('exercise')">
+            <span class="ci" id="btnExIcon">🏃</span>
+            <span id="lblExercise">Άσκηση;</span>
+          </button>
+        </div>
+        <textarea id="foodInput" rows="3" placeholder="Τι έφαγες σήμερα; (π.χ. σαλάτα, κοτόπουλο...)"></textarea>
+        <textarea id="notesInput" rows="2" placeholder="Πώς ένιωσες; Σημειώσεις..."></textarea>
+        <button class="save-btn" onclick="saveToday()">ΑΠΟΘΗΚΕΥΣΗ</button>
+        <div class="saved" id="savedMsg" style="display:none">✅ ΑΠΟΘΗΚΕΥΤΗΚΕ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tab-history" class="tab-content">
+    <div class="section">
+      <div class="sec-title">Ιστορικό 14 ημερών</div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- WEIGHT -->
+  <div id="tab-weight" class="tab-content">
+    <div class="section">
+      <div class="sec-title">Παρακολούθηση Βάρους</div>
+      <div class="goal-bar">
+        <div class="goal-labels">
+          <span>Αρχή: 186kg</span>
+          <span id="lostLbl">Χάθηκαν: 0kg</span>
+          <span>Στόχος: 93.5kg</span>
+        </div>
+        <div class="goal-track"><div class="goal-fill" id="goalFill" style="width:0%"></div></div>
+        <div class="goal-pct" id="goalPct">0% του στόχου</div>
+      </div>
+      <div class="w-input-row">
+        <input class="w-input" id="wInput" type="number" step="0.1" placeholder="186.0"/>
+        <div class="w-unit">kg</div>
+        <button class="w-save" id="wSaveBtn" onclick="saveWeight()">SAVE</button>
+      </div>
+      <div class="w-hint">ΜΕΤΡΑ ΚΑΘΕ ΔΕΥΤΕΡΑ ΠΡΩΙ — ΝΗΣΤΙΚΟΣ</div>
+      <div id="weightList"></div>
+    </div>
+  </div>
+
+  <!-- PLAN -->
+  <div id="tab-plan" class="tab-content">
+    <div class="section">
+      <div class="sec-title">Το Πλάνο σου</div>
+      <div class="proto-grid">
+        <div class="proto-card"><div class="proto-lbl">Νηστεία</div><div class="proto-val a">16 ΩΡΕΣ</div></div>
+        <div class="proto-card"><div class="proto-lbl">Φαγητό</div><div class="proto-val g">8 ΩΡΕΣ</div></div>
+        <div class="proto-card"><div class="proto-lbl">Παράθυρο</div><div class="proto-val">11:00–19:00</div></div>
+        <div class="proto-card"><div class="proto-lbl">Στόχος</div><div class="proto-val go">93–94 KG</div></div>
+      </div>
+      <div class="plan-row" style="border-left:3px solid #ff3c5c">
+        <div class="plan-icon">🏃</div><div><div class="plan-day">Δευτέρα</div><div class="plan-detail">Τρέξιμο 2×10' · 2' ανάπαυση στη μέση</div></div>
+      </div>
+      <div class="plan-row" style="border-left:3px solid #ff8c42">
+        <div class="plan-icon">💪</div><div><div class="plan-day">Τρίτη</div><div class="plan-detail">Κάμψεις / Κοιλιακοί · 3×10-15 επαναλήψεις</div></div>
+      </div>
+      <div class="plan-row" style="border-left:3px solid #ff3c5c">
+        <div class="plan-icon">🏃</div><div><div class="plan-day">Τετάρτη</div><div class="plan-detail">Τρέξιμο 2×10' · 2' ανάπαυση στη μέση</div></div>
+      </div>
+      <div class="plan-row" style="border-left:3px solid #ff8c42">
+        <div class="plan-icon">💪</div><div><div class="plan-day">Πέμπτη</div><div class="plan-detail">Κάμψεις / Κοιλιακοί · 3×10-15 επαναλήψεις</div></div>
+      </div>
+      <div class="plan-row" style="border-left:3px solid #ff3c5c">
+        <div class="plan-icon">🏃</div><div><div class="plan-day">Παρασκευή</div><div class="plan-detail">Τρέξιμο 2×10' · 2' ανάπαυση στη μέση</div></div>
+      </div>
+      <div class="plan-row" style="border-left:3px solid #2ecc71">
+        <div class="plan-icon">⚽</div><div><div class="plan-day">Σάββατο</div><div class="plan-detail">Ελεύθερο / Ποδόσφαιρο · Ενεργός ξεκούραση</div></div>
+      </div>
+      <div class="plan-row" style="border-left:3px solid #6b6b8a">
+        <div class="plan-icon">😴</div><div><div class="plan-day">Κυριακή</div><div class="plan-detail">Ανάπαυση · Καμία υποχρέωση</div></div>
+      </div>
+      <div class="notes-box">
+        ☕ Καφές σκέτος → OK στη νηστεία<br/>
+        💧 Νερό → Απεριόριστο<br/>
+        ⚖️ Ζύγισμα → Κάθε Δευτέρα πρωί, νηστικός<br/>
+        📈 Στόχος → -0.5 έως -1kg/εβδομάδα
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS_GR = ["Κυρ","Δευ","Τρι","Τετ","Πεμ","Παρ","Σαβ"];
+const DAYS_FULL = ["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
+const LOG_KEY = "iftracker_logs_v1";
+const W_KEY = "iftracker_weights_v1";
+
+function getExercise(dow){
+  if([1,3,5].includes(dow)) return {icon:"🏃",label:"Τρέξιμο 2×10'"};
+  if([2,4].includes(dow)) return {icon:"💪",label:"Κάμψεις / Κοιλιακοί"};
+  if(dow===6) return {icon:"⚽",label:"Ελεύθερο"};
+  return {icon:"😴",label:"Ανάπαυση"};
+}
+function fmtDate(d){return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");}
+function dayKey(d){return d.toISOString().slice(0,10);}
+
+const today = new Date();
+const todayKey = dayKey(today);
+const dow = today.getDay();
+const ex = getExercise(dow);
+let logs = JSON.parse(localStorage.getItem(LOG_KEY)||"{}");
+let weights = JSON.parse(localStorage.getItem(W_KEY)||"[]");
+let todayLog = logs[todayKey]||{fasting:null,exercise:null,food:"",notes:""};
+
+// HEADER
+document.getElementById("hDate").textContent = fmtDate(today);
+document.getElementById("hDay").textContent = DAYS_FULL[dow];
+const h = today.getHours();
+const fasting = h<11||h>=19;
+const dot = document.getElementById("ifDot");
+const val = document.getElementById("ifVal");
+dot.className = "if-dot "+(fasting?"f":"e");
+val.className = "if-val "+(fasting?"f":"e");
+val.textContent = fasting?"ΝΗΣΤΕΙΑ":"ΠΑΡΑΘΥΡΟ ΦΑΓΗΤΟΥ";
+
+// TODAY
+document.getElementById("todayIcon").textContent = ex.icon;
+document.getElementById("todayName").textContent = ex.label;
+document.getElementById("btnExIcon").textContent = ex.icon;
+document.getElementById("foodInput").value = todayLog.food||"";
+document.getElementById("notesInput").value = todayLog.notes||"";
+renderCheckBtns();
+
+function renderCheckBtns(){
+  const bf = document.getElementById("btnFasting");
+  const lf = document.getElementById("lblFasting");
+  bf.className = "cbtn"+(todayLog.fasting===true?" g":todayLog.fasting===false?" r":"");
+  lf.textContent = todayLog.fasting===true?"✅ Νηστεία OK":todayLog.fasting===false?"❌ Νηστεία":"Νηστεία;";
+  const be = document.getElementById("btnExercise");
+  const le = document.getElementById("lblExercise");
+  be.className = "cbtn"+(todayLog.exercise===true?" g":todayLog.exercise===false?" r":"");
+  le.textContent = todayLog.exercise===true?"✅ Άσκηση OK":todayLog.exercise===false?"❌ Άσκηση":"Άσκηση;";
+}
+
+function toggle(field){
+  todayLog[field] = todayLog[field]===true?null:true;
+  renderCheckBtns();
+}
+
+function saveToday(){
+  todayLog.food = document.getElementById("foodInput").value;
+  todayLog.notes = document.getElementById("notesInput").value;
+  logs[todayKey] = todayLog;
+  localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+  const msg = document.getElementById("savedMsg");
+  msg.style.display="block";
+  setTimeout(()=>msg.style.display="none",2500);
+}
+
+// HISTORY
+function renderHistory(){
+  const list = document.getElementById("historyList");
+  list.innerHTML="";
+  const days=[];
+  for(let i=13;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);days.push(d);}
+  days.reverse().forEach(d=>{
+    const k=dayKey(d); const lg=logs[k]||{}; const e=getExercise(d.getDay()); const isT=k===todayKey;
+    const row=document.createElement("div");
+    row.className="day-row"+(isT?" today":"");
+    row.innerHTML=`
+      <div><div class="day-dt">${d.getDate()}</div><div class="day-dt-s">${DAYS_GR[d.getDay()]}</div></div>
+      <div class="day-info">
+        <div class="day-ex">${e.icon} ${e.label}</div>
+        <div class="day-food">${lg.food?lg.food.slice(0,40)+(lg.food.length>40?"…":""):"—"}</div>
+      </div>
+      <div class="chips">
+        <div class="chip ${lg.fasting===true?"g":lg.fasting===false?"r":"gr"}">${lg.fasting===true?"✅":lg.fasting===false?"❌":"⏰"}</div>
+        <div class="chip ${lg.exercise===true?"g":lg.exercise===false?"r":"gr"}">${lg.exercise===true?"✅":lg.exercise===false?"❌":"🏃"}</div>
+      </div>`;
+    list.appendChild(row);
+  });
+}
+
+// WEIGHT
+function renderWeight(){
+  const start=186, goal=93.5;
+  const cur=weights.length>0?weights[0].kg:start;
+  const lost=start-cur; const total=start-goal;
+  const pct=Math.max(0,Math.min(100,(lost/total)*100));
+  document.getElementById("lostLbl").textContent="Χάθηκαν: "+Math.max(0,lost).toFixed(1)+"kg";
+  document.getElementById("goalFill").style.width=pct.toFixed(1)+"%";
+  document.getElementById("goalPct").textContent=pct.toFixed(1)+"% του στόχου";
+  const list=document.getElementById("weightList");
+  list.innerHTML="";
+  if(weights.length===0){
+    list.innerHTML='<div class="empty"><div class="big">⚖️</div>Δεν έχεις καταχωρήσει βάρος ακόμα.<br/>Αγόρασε ζυγαριά και ξεκίνα!</div>';
+    return;
+  }
+  weights.forEach((w,i)=>{
+    const prev=weights[i+1];
+    const diff=prev?w.kg-prev.kg:null;
+    const diffHtml=diff!==null
+      ?`<div class="w-diff ${diff<0?"n":diff>0?"p":"z"}">${diff<0?"▼":diff>0?"▲":"="} ${Math.abs(diff).toFixed(1)}kg</div>`
+      :`<div class="w-diff z">ΑΡΧΗ</div>`;
+    const el=document.createElement("div");
+    el.className="w-entry";
+    el.innerHTML=`<div class="w-date">${w.date}</div><div class="w-val">${w.kg}<span>kg</span></div>${diffHtml}`;
+    list.appendChild(el);
+  });
+}
+
+function saveWeight(){
+  const v=parseFloat(document.getElementById("wInput").value);
+  if(isNaN(v)) return;
+  const entry={date:fmtDate(today),key:todayKey,kg:v};
+  weights=[entry,...weights.filter(w=>w.key!==todayKey)].sort((a,b)=>b.key.localeCompare(a.key));
+  localStorage.setItem(W_KEY,JSON.stringify(weights));
+  document.getElementById("wInput").value="";
+  const btn=document.getElementById("wSaveBtn");
+  btn.textContent="✅"; setTimeout(()=>btn.textContent="SAVE",2000);
+  renderWeight();
+}
+
+// TABS
+function showTab(name){
+  document.querySelectorAll(".tab-content").forEach(el=>el.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(el=>el.classList.remove("active"));
+  document.getElementById("tab-"+name).classList.add("active");
+  event.target.classList.add("active");
+  if(name==="history") renderHistory();
+  if(name==="weight") renderWeight();
+}
+
+renderWeight();
+</script>
+</body>
+</html>
